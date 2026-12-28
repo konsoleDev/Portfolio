@@ -7,8 +7,7 @@ export const me = {
   location: "Accra, Ghana",
   photo: "./projects-images/photo.png", // stock stand-in. Use './photo.jpg' for yours
   phone: "+233 504 953 968", // optional. It will be public
-  linkedin:
-    "https://www.linkedin.com/in/kevin-mensah-708576458/", // paste your full profile links
+  linkedin: "https://www.linkedin.com/in/kevin-mensah-708576458/", // paste your full profile links
   github: "https://github.com/konsoleDev",
   bio: "IT student in Accra, building for the web with JavaScript and React and also moving towards full-stack development.",
 };
