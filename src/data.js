@@ -1,11 +1,12 @@
 // EDIT THIS FILE to change what the site says.
 export const me = {
   name: "Kevin Mensah",
-  role: ["Full-stack", "Developer (Junior)"],
+  role: ["Full-stack", "Developer - Junior"],
   resume: "", // e.g. './resume.pdf' once it is in the public folder
   email: "kevinbosomtwe@gmail.com",
+  formKey: "48ca23cd-d592-4b79-8447-7c30fdf03f74", // Web3Forms access key, from web3forms.com (free). Paste it here.
   location: "Accra, Ghana",
-  photo: "", // cut-out with a transparent background
+  photo: "",
   phone: "+233 504 953 968", // optional. It will be public
   linkedin: "https://www.linkedin.com/in/kevin-mensah-708576458/", // paste your full profile links
   github: "https://github.com/konsoleDev",
