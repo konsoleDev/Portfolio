@@ -1,11 +1,11 @@
 // EDIT THIS FILE to change what the site says.
 export const me = {
   name: "Kevin Mensah",
-  role: ["Full-stack", "Developer in training"],
+  role: ["Full-stack", "Developer (Junior)"],
   resume: "", // e.g. './resume.pdf' once it is in the public folder
   email: "kevinbosomtwe@gmail.com",
   location: "Accra, Ghana",
-  photo: "./projects-images/photo.png", // stock stand-in. Use './photo.jpg' for yours
+  photo: "", // cut-out with a transparent background
   phone: "+233 504 953 968", // optional. It will be public
   linkedin: "https://www.linkedin.com/in/kevin-mensah-708576458/", // paste your full profile links
   github: "https://github.com/konsoleDev",
@@ -52,4 +52,10 @@ export const experience = [
     text: "Ghana Communication Technology University, Accra.",
   },
   { when: "2026 to present", title: "React", text: "Continuing with React." },
+];
+// The three cards under your statement. Edit so they are true for you.
+export const now = [
+  ["How I work", "Plan the page, build it, test it, then improve it."],
+  ["Currently learning", "React, and moving towards full-stack development."],
+  ["Open to", "Internships and collaborations."],
 ];

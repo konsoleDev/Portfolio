@@ -1,15 +1,35 @@
-import { useLayoutEffect } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { gsap } from "gsap";
 import { FaGithub, FaLinkedinIn, FaEnvelope } from "react-icons/fa6";
+import { FaHtml5, FaCss3Alt, FaJs, FaReact, FaCode } from "react-icons/fa6";
+import { SiVite, SiCanva } from "react-icons/si";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { me, skills, projects, experience } from "./data.js";
+import { me, skills, projects, experience, now } from "./data.js";
 import { useSmoothAnimations } from "./animations.js";
-import { motionOn, toggleMotion } from "./motion.js";
+import { motionOn } from "./motion.js";
 
 gsap.registerPlugin(ScrollTrigger);
+const Hero3D = lazy(() => import("./Hero3D.jsx"));
+const filters = ["All", "Completed", "In progress", "Planned"];
 
 const statement =
   "I am learning by building, paying attention to detail and solving problems one project at a time.";
+// The names must match the ones in data.js
+const skillIcons = {
+  HTML: FaHtml5,
+  CSS: FaCss3Alt,
+  JavaScript: FaJs,
+  React: FaReact,
+  Vite: SiVite,
+  Canva: SiCanva,
+};
 const colors = ["#8243c6", "#72e2a8", "#e8b84a"];
 
 // All scroll animation lives here. "scrub" ties progress to the scroll bar.
@@ -42,15 +62,6 @@ function useScrollAnimation() {
           scrub: true,
         },
       });
-      gsap.from(".banner", {
-        scale: 0.8,
-        scrollTrigger: {
-          trigger: ".banner",
-          start: "top bottom",
-          end: "top 20%",
-          scrub: true,
-        },
-      });
       // Statement lights up letter by letter
       gsap.fromTo(
         ".statement i",
@@ -67,17 +78,15 @@ function useScrollAnimation() {
           },
         },
       );
-      gsap.utils
-        .toArray(".reveal")
-        .forEach((el) =>
-          gsap.from(el, {
-            y: 90,
-            opacity: 0,
-            duration: 0.8,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 90%" },
-          }),
-        );
+      gsap.utils.toArray(".reveal").forEach((el) =>
+        gsap.from(el, {
+          y: 90,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 90%" },
+        }),
+      );
     });
     // Red dot that follows a mouse
     const move = (e) => {
@@ -114,6 +123,15 @@ const Heading = ({ n, children }) => (
 export default function App() {
   useScrollAnimation();
   useSmoothAnimations();
+  const [filter, setFilter] = useState("All");
+  const [open, setOpen] = useState(null);
+  const dialog = useRef();
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [filter]);
+  useEffect(() => {
+    if (open) dialog.current.showModal();
+  }, [open]);
   const socials = [
     [FaGithub, "GitHub", me.github],
     [FaLinkedinIn, "LinkedIn", me.linkedin],
@@ -134,48 +152,47 @@ export default function App() {
           <a href="#projects">Projects</a>
           <a href="#stack">Tech Stacks</a>
         </div>
-        <button className="pill motion" onClick={toggleMotion}>
-          Motion: {motionOn ? "on" : "off"}
-        </button>
         <a className="pill" href="#contact">
           Hire Me →
         </a>
       </nav>
       <main id="top">
-        <header className="hero">
-          <p className="pills">
-            {projects.map((p) => (
-              <a className="pill" key={p.title} href="#projects">
-                {p.title} →
-              </a>
-            ))}
-          </p>
-          <ul className="socials">
-            {socials
-              .filter((s) => s[2])
-              .map(([Icon, label, url]) => (
-                <li key={label}>
-                  <a href={url} aria-label={label}>
-                    <Icon aria-hidden="true" />
-                  </a>
-                </li>
+        <div className="morph">
+          <Suspense fallback={null}>
+            <Hero3D />
+          </Suspense>
+          <header className="hero">
+            <p className="pills">
+              {projects.map((p) => (
+                <a className="pill" key={p.title} href="#projects">
+                  {p.title} →
+                </a>
               ))}
-          </ul>
-          <h1 className="title">
-            <span>{me.role[0]}</span>
-            <span>| {me.role[1]}</span>
-          </h1>
-        </header>
+            </p>
+            <p>
+              <a className="pill explore" href="#projects">
+                Explore Work ↓
+              </a>
+            </p>
+            <ul className="socials">
+              {socials
+                .filter((s) => s[2])
+                .map(([Icon, label, url]) => (
+                  <li key={label}>
+                    <a href={url} aria-label={label}>
+                      <Icon aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+            </ul>
+            <h1 className="title">
+              <span>{me.role[0]}</span>
+              <span>| {me.role[1]}</span>
+            </h1>
+          </header>
+          <div className="morph-space" />
+        </div>
         <section id="about">
-          <div className="banner">
-            <img
-              src={me.photo}
-              alt=""
-              onError={(e) => {
-                e.currentTarget.hidden = true;
-              }}
-            />
-          </div>
           <p className="statement" aria-label={statement}>
             {statement.split(" ").map((word, w) => (
               <span aria-hidden="true" key={w}>
@@ -188,6 +205,14 @@ export default function App() {
             ))}
           </p>
           <p>{me.bio}</p>
+          <div className="now">
+            {now.map(([title, text]) => (
+              <div className="reveal" key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
           {me.resume && (
             <a className="pill" href={me.resume} download>
               Download resume
@@ -196,15 +221,32 @@ export default function App() {
         </section>
         <section id="projects">
           <Heading n="01">Projects</Heading>
+          <div className="filters" role="group" aria-label="Filter projects">
+            {filters.map((f) => (
+              <button
+                className="pill"
+                key={f}
+                aria-pressed={f === filter}
+                onClick={() => setFilter(f)}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
           <div className="grid">
             {projects.map((p, i) => (
               <article
                 className="card reveal"
                 key={p.title}
+                hidden={filter !== "All" && p.status !== filter}
+                onClick={() => setOpen(p)}
                 style={{ background: colors[i % colors.length] }}
               >
                 {p.image ? (
-                  <img src={p.image} alt={`Screenshot of the ${p.title} website`} />
+                  <img
+                    src={p.image}
+                    alt={`Screenshot of the ${p.title} website`}
+                  />
                 ) : (
                   <b aria-hidden="true">{p.title}</b>
                 )}
@@ -214,6 +256,9 @@ export default function App() {
                   <small>
                     {p.tech} · {p.status}
                   </small>
+                  <p>
+                    <button className="pill">View details</button>
+                  </p>
                 </div>
               </article>
             ))}
@@ -222,11 +267,15 @@ export default function App() {
         <section id="stack">
           <Heading n="02">Tech Stacks</Heading>
           <ul className="tiles">
-            {skills.map((s) => (
-              <li className="reveal" key={s}>
-                {s}
-              </li>
-            ))}
+            {skills.map((s) => {
+              const Icon = skillIcons[s] ?? FaCode;
+              return (
+                <li className="reveal" key={s}>
+                  <Icon aria-hidden="true" />
+                  <span>{s}</span>
+                </li>
+              );
+            })}
           </ul>
         </section>
         <section id="experience">
@@ -287,6 +336,38 @@ export default function App() {
           </div>
         </section>
       </main>
+      <dialog
+        ref={dialog}
+        onClose={() => setOpen(null)}
+        data-lenis-prevent
+        aria-label="Project details"
+      >
+        {open && (
+          <>
+            <button className="pill" onClick={() => dialog.current.close()}>
+              Close ✕
+            </button>
+            <h2>{open.title}</h2>
+            {open.image && (
+              <img
+                src={open.image}
+                alt={`Screenshot of the ${open.title} website`}
+              />
+            )}
+            <p>{open.text}</p>
+            <p>
+              <b>Built with:</b> {open.tech}
+              <br />
+              <b>Status:</b> {open.status}
+            </p>
+            {open.link && (
+              <a className="pill" href={open.link}>
+                Visit project →
+              </a>
+            )}
+          </>
+        )}
+      </dialog>
       <footer>
         <span>
           © {new Date().getFullYear()} {me.name}
